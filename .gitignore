@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+/profile/
+/profile-*/
+*.log
+*.pid
+*.png
+*.mp3
+*.ogg
+*.mp4
+*.bak-*
+# generated at runtime
+deck.html
+live.js
+state.js
+status.js
+hook_*.json
+*.txt
+brief/

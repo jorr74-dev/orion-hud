@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ORION</title>
+<style>
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 45%,#06233a 0%,#020a12 70%);color:#7fe9ff;font-family:'Segoe UI',sans-serif;overflow:hidden}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.reactor{position:relative;width:340px;height:340px}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(127,233,255,.25);box-shadow:0 0 40px rgba(0,200,255,.35) inset}
+.r1{border-top:6px solid #7fe9ff;border-bottom:6px solid #7fe9ff;animation:spin 6s linear infinite}
+.r2{inset:40px;border-left:5px solid #2fd0ff;border-right:5px solid #2fd0ff;animation:spin 3.5s linear infinite reverse}
+.r3{inset:85px;border:2px dashed rgba(127,233,255,.7);animation:spin 10s linear infinite}
+.core{position:absolute;inset:125px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#9ff3ff 30%,#14b8ff 70%,transparent 72%);box-shadow:0 0 80px 25px rgba(60,200,255,.7);animation:pulse 1.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 130px 45px rgba(60,200,255,.9)}}
+h1{font-size:96px;letter-spacing:40px;margin:40px 0 0 40px;font-weight:200;text-shadow:0 0 25px #2fd0ff}
+.sub{font-size:24px;letter-spacing:8px;opacity:.75}
+.status{position:absolute;left:60px;top:60px;font-size:26px;line-height:1.9;font-family:Consolas,monospace}
+.status div{opacity:0;animation:in .5s forwards}
+.ok{color:#5dff9d}
+.clock{position:absolute;right:60px;top:60px;font-size:54px;font-family:Consolas,monospace;text-align:right}
+.clock small{display:block;font-size:22px;opacity:.7}
+.ticker{position:absolute;bottom:50px;width:100%;text-align:center;font-size:30px;letter-spacing:3px;min-height:40px}
+@keyframes in{to{opacity:1}}
+#go{position:absolute;inset:0;background:rgba(0,0,0,.0);cursor:pointer}
+</style></head><body>
+<div class="wrap"><div class="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core"></div></div>
+<h1>ORION</h1><div class="sub">JUST A RATHER VERY INTELLIGENT OPERATOR</div></div>
+<div class="status" id="st"></div>
+<div class="clock" id="ck"></div>
+<div class="ticker" id="tk"></div>
+<audio id="a" src="greeting.mp3"></audio>
+<script>
+const items=[["GATEWAY","ONLINE — REBOOT TEST PASSED"],["BACKUP","CAPTURED 02:17 — 54 MIN"],["HEALTH AUDIT","CLEAN"],["SELF-REVIEW","ACTIVE"],["MEMORY","79% — HEADROOM OK"],["VOICE","EN-GB · RYAN"],["DISPLAY","HISENSE 75\" — LINKED"]];
+const st=document.getElementById('st');
+items.forEach((x,i)=>{const d=document.createElement('div');d.style.animationDelay=(0.6+i*0.7)+'s';d.innerHTML=`▸ ${x[0]} <span class="ok">[ ${x[1]} ]</span>`;st.appendChild(d)});
+function tick(){const n=new Date();document.getElementById('ck').innerHTML=n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'America/Phoenix'})+'<small>'+n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'America/Phoenix'})+' · PHOENIX</small>'}
+setInterval(tick,1000);tick();
+const lines=["Good morning, Jimmy.","All systems online.","Yesterday: suboptimal. Today: a promotion.","Shall we get to work, sir?"];
+let li=0;function next(){const t=document.getElementById('tk');t.textContent='';const s=lines[li%lines.length];let k=0;const iv=setInterval(()=>{t.textContent=s.slice(0,++k);if(k>=s.length)clearInterval(iv)},45);li++}
+next();setInterval(next,5000);
+const a=document.getElementById('a');setTimeout(()=>a.play().catch(()=>{}),1500);
+</script></body></html>

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset=utf-8><title>ORION LIVE</title><style>
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 42%,#0b1240,#02030c 70%);color:#d8f8ff;font-family:'Segoe UI',sans-serif;overflow:hidden;cursor:none}
+#wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+#name{font-size:4vh;letter-spacing:1.3vw;color:#7fe9ff;text-shadow:0 0 14px #2fd0ff;margin-top:4vh;padding-left:1.3vw}
+#state{font-family:Consolas,monospace;font-size:2.3vh;letter-spacing:.3vw;opacity:.8;margin-top:1vh}
+#orb{width:100%;flex:1;min-height:0;display:block}
+#cap{height:24vh;width:74%;font-size:4.2vh;line-height:1.35;text-align:center;color:#eaffff;margin-bottom:5vh}
+#clock{position:absolute;left:1.6vw;bottom:1.6vh;font-family:Consolas,monospace;font-size:2.2vh;opacity:.7}
+#bar{position:absolute;bottom:0;left:0;height:.6vh;background:#2fd0ff;width:0}
+#play{position:absolute;inset:0;margin:auto;width:30vw;height:10vh;font-size:3vh;background:#06283f;color:#7fe9ff;border:1px solid #7fe9ff;border-radius:1vh;display:none;z-index:9}
+</style></head><body>
+<div id=wrap><div id=name>ORION</div><div id=state>STANDING BY</div><div id=orb data-size=.27></div><div id=cap></div></div>
+<div id=clock></div><div id=bar></div><button id=play>PLAY</button><audio id=a></audio>
+<script src=orb_plasma.js></script>
+<script>
+const a=document.getElementById('a'),cap=document.getElementById('cap'),stateEl=document.getElementById('state'),FPS=30;
+let cur=null,lastId=null,first=true,amp=0,speaking=false;
+function sentences(t){return t.match(/[^.!?]+[.!?]+/g)||[t]}
+// say_tv.py rewrites live.js; it calls onLive with the newest utterance.
+window.onLive=d=>{ if(d.id===lastId)return; const stale=first&&(Date.now()/1000-d.ts>25); lastId=d.id; first=false; if(stale)return;
+  cur=d; a.pause(); a.src=d.audio; cap.textContent=''; a.play().catch(()=>{document.getElementById('play').style.display='block'}) };
+setInterval(()=>{const s=document.createElement('script');s.src='live.js?t='+Date.now();s.onload=s.onerror=()=>{s.remove();first=false};document.head.appendChild(s)},700);
+document.getElementById('play').onclick=e=>{e.target.style.display='none';a.play()};
+a.onplay=()=>{speaking=true;stateEl.textContent='SPEAKING'};
+a.onpause=()=>{speaking=false;stateEl.textContent='STANDING BY'};
+a.onended=()=>{speaking=false;stateEl.textContent='STANDING BY';document.getElementById('bar').style.width=0;setTimeout(()=>{if(!speaking)cap.textContent=''},6000)};
+a.ontimeupdate=()=>{if(!a.duration||!cur)return;document.getElementById('bar').style.width=(100*a.currentTime/a.duration)+'%';
+  const ss=sentences(cur.text);let c=a.currentTime/a.duration*cur.text.length,k=0;
+  for(;k<ss.length-1;k++){if(c<ss[k].length)break;c-=ss[k].length}cap.textContent=ss[k].trim()};
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+
+const DEMO=new URLSearchParams(location.search).has('demo');
+function level(){ if(DEMO)return .5+.45*Math.sin(performance.now()/160); if(!speaking||!cur)return 0; const e=cur.env; if(!e.length)return .4+.3*Math.sin(performance.now()/90);
+  const f=a.currentTime*FPS,j=Math.floor(f); return (e[j]||0)+(((e[j+1]||0)-(e[j]||0))*(f-j)) }
+Orb(document.getElementById('orb'),level);
+</script></body></html>

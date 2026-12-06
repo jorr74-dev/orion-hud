@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset=utf-8><title>ORION LIVE</title><style>
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 42%,#0a1238,#010208 75%);color:#d8f8ff;font-family:'Segoe UI',sans-serif;overflow:hidden;cursor:none}
+#wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+#name{font-size:4vh;letter-spacing:1.3vw;color:#7fe9ff;text-shadow:0 0 14px #2fd0ff;margin-top:4vh;padding-left:1.3vw}
+#state{font-family:Consolas,monospace;font-size:2.3vh;letter-spacing:.3vw;opacity:.8;margin-top:1vh}
+#orb{width:100%;flex:1;min-height:0;display:block}
+#cap{height:24vh;width:74%;font-size:4.2vh;line-height:1.35;text-align:center;color:#eaffff;margin-bottom:5vh}
+#clock{position:absolute;left:1.6vw;bottom:1.6vh;font-family:Consolas,monospace;font-size:2.2vh;opacity:.7}
+#bar{position:absolute;bottom:0;left:0;height:.6vh;background:#2fd0ff;width:0}
+#play{position:absolute;inset:0;margin:auto;width:30vw;height:10vh;font-size:3vh;background:#06283f;color:#7fe9ff;border:1px solid #7fe9ff;border-radius:1vh;display:none;z-index:9}
+#vbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.8)}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#wrap{z-index:2}
+.pn{position:absolute;width:21vw;min-height:15vh;padding:1.2vh 1vw;border:1px solid rgba(110,170,255,.35);border-radius:.8vh;background:rgba(5,8,30,.55);backdrop-filter:none;box-shadow:0 0 2vh rgba(60,110,255,.15),inset 0 0 2vh rgba(60,110,255,.08);font-family:Consolas,monospace;color:#a9c8ff;z-index:1;transition:all .6s}
+.pn h4{margin:0 0 .8vh;font-size:1.8vh;letter-spacing:.35vw;color:#8fb4ff;font-weight:600}
+.pn div{font-size:1.6vh;line-height:1.6;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn.on{border-color:rgba(255,210,90,.8);box-shadow:0 0 3vh rgba(255,200,80,.35);color:#ffe7a8}.pn.on h4{color:#ffd76a}
+#p0{left:3vw;top:14vh}#p1{left:3vw;top:52vh}#p2{right:3vw;top:14vh}#p3{right:3vw;top:52vh}
+</style></head><body>
+<video id=vbg src=bg_loop.mp4 poster=bg.png autoplay muted loop playsinline></video><canvas id=bg></canvas><div class=pn id=p0><h4>AGENTS</h4><div>link pending</div></div><div class=pn id=p1><h4>SCHEDULE</h4><div>link pending</div></div><div class=pn id=p2><h4>SYSTEM</h4><div>link pending</div></div><div class=pn id=p3><h4>NEXT UP</h4><div>link pending</div></div><div id=wrap><div id=name>ORION</div><div id=state>STANDING BY</div><div id=orb data-size=.27></div><div id=cap></div></div>
+<div id=clock></div><div id=bar></div><button id=play>PLAY</button><audio id=a></audio>
+<script src=orb_plasma.js></script>
+<script>
+const a=document.getElementById('a'),cap=document.getElementById('cap'),stateEl=document.getElementById('state'),FPS=30;
+let cur=null,lastId=null,first=true,amp=0,speaking=false;window.__orb={think:false,mood:'calm',speaking:false};
+
+function label(){stateEl.textContent=speaking?(window.__orb.mood==='alert'?'ALERT • SPEAKING':'SPEAKING'):window.__orb.think?'THINKING':'STANDING BY'}
+
+const ackA=new Audio();let lastStateTs=0;
+
+window.onState=d=>{if(d.state==='thinking'&&d.ts!==lastStateTs&&lastStateTs&&Date.now()/1000-d.ts<8&&!speaking){ackA.src='ack_'+Math.floor(Math.random()*6)+'.mp3';ackA.play().catch(()=>{})}lastStateTs=d.ts;if(Date.now()/1000-d.ts>300){window.__orb.think=false}else window.__orb.think=d.state==='thinking';label()};
+
+setInterval(()=>{const s=document.createElement('script');s.src='state.js?t='+Date.now();s.onload=s.onerror=()=>s.remove();document.head.appendChild(s)},700);
+function sentences(t){return t.match(/[^.!?]+[.!?]+/g)||[t]}
+// say_tv.py rewrites live.js; it calls onLive with the newest utterance.
+window.onLive=d=>{ if(d.id===lastId){ if(cur&&cur.id===d.id&&d.text&&!cur.text){cur.text=d.text;if(d.mood==='alert'){window.__orb.mood='alert';label()}} return;} const stale=first&&(Date.now()/1000-d.ts>25); lastId=d.id; first=false; if(stale)return;
+  cur=d; window.__orb.mood=d.mood||'calm'; window.__orb.think=false; a.pause(); a.src=d.audio; cap.textContent=''; a.play().catch(()=>{document.getElementById('play').style.display='block'}) };
+setInterval(()=>{const s=document.createElement('script');s.src='live.js?t='+Date.now();s.onload=s.onerror=()=>{s.remove();first=false};document.head.appendChild(s)},700);
+document.getElementById('play').onclick=e=>{e.target.style.display='none';a.play()};
+a.onplay=()=>{speaking=true;window.__orb.speaking=true;label()};
+a.onpause=()=>{speaking=false;window.__orb.speaking=false;label()};
+a.onended=()=>{speaking=false;window.__orb.speaking=false;setTimeout(()=>{if(!speaking){window.__orb.mood='calm';label()}},4000);label();document.getElementById('bar').style.width=0;setTimeout(()=>{if(!speaking)cap.textContent=''},6000)};
+a.ontimeupdate=()=>{if(!a.duration||!cur)return;document.getElementById('bar').style.width=(100*a.currentTime/a.duration)+'%';
+  const ss=sentences(cur.text);let c=a.currentTime/a.duration*cur.text.length,k=0;
+  for(;k<ss.length-1;k++){if(c<ss[k].length)break;c-=ss[k].length}cap.textContent=ss[k].trim()};
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+
+const Q=new URLSearchParams(location.search),DEMO=Q.has('demo');if(Q.has('think'))window.__orb.think=true;if(Q.has('alert'))window.__orb.mood='alert';if(DEMO){window.__orb.speaking=true;speaking=true}label();
+function level(){ if(DEMO)return .5+.45*Math.sin(performance.now()/160); if(!speaking||!cur)return 0; const e=cur.env; if(!e.length)return .4+.3*Math.sin(performance.now()/90);
+  const f=a.currentTime*FPS,j=Math.floor(f); return (e[j]||0)+(((e[j+1]||0)-(e[j]||0))*(f-j)) }
+Orb(document.getElementById('orb'),level);
+// command-center background: perspective grid, drifting data columns, power lines to active panels
+(function(){const c=document.getElementById('bg'),x=c.getContext('2d');const cols=[...Array(26)].map((_,i)=>({x:Math.random(),s:.02+Math.random()*.05,o:Math.random()}));
+function fr(t){const w=innerWidth,h=innerHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const T=t/1000;x.clearRect(0,0,w,h);
+ const oc=document.getElementById('orb').getBoundingClientRect(),ox=oc.left+oc.width/2,oy=oc.top+oc.height/2;
+ document.querySelectorAll('.pn').forEach((p,i)=>{const r=p.getBoundingClientRect(),px=r.left<w/2?r.right:r.left,py=r.top+r.height/2,on=p.classList.contains('on');
+  x.strokeStyle=on?'rgba(255,205,90,.55)':'rgba(90,140,255,.10)';x.lineWidth=on?2:1;x.beginPath();x.moveTo(ox,oy);x.quadraticCurveTo((ox+px)/2,py,px,py);x.stroke();
+  if(on){const f=(T*.8+i*.25)%1,qx=(1-f)*(1-f)*ox+2*(1-f)*f*(ox+px)/2+f*f*px,qy=(1-f)*(1-f)*oy+2*(1-f)*f*py+f*f*py;x.fillStyle='rgba(255,225,130,.95)';x.beginPath();x.arc(qx,qy,4,0,6.283);x.fill()}});
+ setTimeout(()=>requestAnimationFrame(fr),66)}requestAnimationFrame(fr)})();
+// status.js (written by hud_status.py) fills the panels with real data
+window.onStatus=d=>{(d.panels||[]).forEach((p,i)=>{const el=document.getElementById('p'+i);if(!el)return;el.innerHTML='<h4>'+p.title+'</h4>'+(p.lines||[]).map(l=>'<div>'+String(l).replace(/</g,'&lt;')+'</div>').join('');{const sv=(inner)=>'<svg viewBox="0 0 100 32" preserveAspectRatio=none style="width:100%;height:7vh;margin-top:.8vh">'+inner+'</svg>',
+ pl=(arr,lo,hi)=>arr.map((v,k)=>(k/Math.max(1,arr.length-1)*100).toFixed(1)+','+(30-(v-lo)/Math.max(1e-9,hi-lo)*28).toFixed(1)).join(' ');
+ let g='';
+ if(p.spark&&p.spark.length>1){const auto=p.spark_scale==='auto',lo=auto?Math.min(...p.spark):0,hi=auto?Math.max(...p.spark):100,pts=pl(p.spark,lo,hi),
+   col=p.spark_label==='DOWN on day'?'#ff9a6a':p.spark_label==='UP on day'?'#7dffb0':'#8fb4ff';
+   g=sv('<polyline points="0,30 '+pts+' 100,30" fill="'+col+'" fill-opacity=.15 stroke=none /><polyline points="'+pts+'" fill=none stroke="'+col+'" stroke-width=1.4 vector-effect=non-scaling-stroke />')}
+ if(p.bars&&p.bars.length){const n=p.bars.length,w=100/n;let r='';p.bars.forEach((v,k)=>{const hh=(v-50)/50*28;r+='<rect x="'+(k*w+w*.15).toFixed(1)+'" y="'+(30-hh).toFixed(1)+'" width="'+(w*.7).toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+(v>=85?'#7dffb0':v>=70?'#8fb4ff':'#ff9a6a')+'" fill-opacity=.75 />'});
+   if(p.bars2)r+='<polyline points="'+p.bars2.map((v,k)=>((k+.5)*w).toFixed(1)+','+(30-(v-50)/50*28).toFixed(1)).join(' ')+'" fill=none stroke=#ffd76a stroke-width=1.4 vector-effect=non-scaling-stroke />';g=sv(r)}
+ if(g)el.innerHTML+=g+'<div style="font-size:1.3vh;opacity:.6">'+(p.spark_label||'')+'</div>'}
+el.classList.toggle('on',!!p.active)})};
+setInterval(()=>{const s=document.createElement('script');s.src='status.js?t='+Date.now();s.onload=s.onerror=()=>s.remove();document.head.appendChild(s)},2000);
+
+</script></body></html>

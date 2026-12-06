@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset=utf-8><title>ORION DECK</title><style>
+html,body{margin:0;height:100%;background:#020a12;color:#d8f8ff;font-family:'Segoe UI',sans-serif;overflow:hidden}
+body{background:radial-gradient(circle at 16% 45%,#06283f,#020a12 70%)}
+body.intro{background:radial-gradient(circle at 50% 42%,#06283f,#020a12 70%)}
+#orbpane{position:absolute;left:0;top:0;bottom:0;width:27vw;transition:width 1.1s ease,height 1.1s ease;display:flex;flex-direction:column;align-items:center}
+body.intro #orbpane{width:100vw}
+#orb{width:100%;flex:1;min-height:0;display:block}
+#name{font-size:3.4vh;letter-spacing:1.1vw;color:#7fe9ff;text-shadow:0 0 14px #2fd0ff;margin-top:3vh;padding-left:1.1vw}
+#state{font-family:Consolas,monospace;font-size:2vh;letter-spacing:.3vw;opacity:.8;margin-top:.8vh}
+#cap{height:19vh;width:86%;font-size:2.5vh;line-height:1.35;text-align:center;color:#eaffff;margin-bottom:5vh}
+body.intro #cap{font-size:4vh;width:60%;height:26vh;margin-bottom:16vh}
+#clock{position:absolute;left:1.6vw;bottom:1.6vh;font-family:Consolas,monospace;font-size:2.2vh;opacity:.7}
+#stage{position:absolute;left:27vw;right:0;top:0;bottom:0;transition:left 1.1s ease}
+section{position:absolute;inset:0;padding:3vh 3vw 4vh 1vw;opacity:0;transition:opacity .9s;pointer-events:none}
+section.on{opacity:1}
+body.intro #stage{left:0}
+body.intro section{top:auto;height:17vh;padding:0 6vw}
+body.intro section h1{display:none}
+h1{font-weight:300;letter-spacing:.3vw;color:#7fe9ff;font-size:3.4vh;margin:0 0 1.6vh;text-shadow:0 0 12px #2fd0ff;border-bottom:1px solid rgba(127,233,255,.3);padding-bottom:1.1vh}
+h3{color:#7fe9ff;font-weight:400;font-size:2.4vh;margin:.4vh 0 .8vh;letter-spacing:.18vw}
+.note{font-size:2.2vh;opacity:.75;margin:1vh 0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw;margin-bottom:1.5vh}
+.tile{text-align:center;border:1px solid rgba(127,233,255,.22);border-radius:1vh;padding:1.2vh 0;background:rgba(10,50,80,.25)}
+.big{font-size:15vh;font-family:Consolas,monospace;color:#5dff9d;text-shadow:0 0 30px rgba(93,255,157,.5);line-height:1}
+.lbl{font-size:2.8vh;letter-spacing:.5vw}.sub{font-size:2.1vh;opacity:.75;margin-top:.4vh}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2vw}
+.spark{width:100%;height:11vh;margin-bottom:1vh}
+.cb{display:grid;grid-template-columns:44% 30% 24%;align-items:center;font-size:2.1vh;margin:.75vh 0;gap:.5vw;text-transform:capitalize}
+.bt{height:1.8vh;background:rgba(127,233,255,.12);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:linear-gradient(90deg,#14b8ff,#7fe9ff)}
+.cv{font-family:Consolas,monospace;text-align:right}.cv.low{color:#ff9a7a}.cv.high{color:#5dff9d}
+.watch{margin-top:1.4vh;padding:1vh 1vw;border:1px solid #ff9a7a;color:#ffc2ad;border-radius:.8vh;font-size:2.2vh}
+.bar{display:grid;grid-template-columns:41% 27% 12% 18%;align-items:center;font-size:2.7vh;margin:1.5vh 0;gap:.8vw}
+.bar .bt{height:2.8vh}.bar.me{color:#5dff9d}.bv{font-family:Consolas,monospace;text-align:right}.bp{font-size:2.1vh;opacity:.85}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2.5vw}
+.row{display:flex;justify-content:space-between;font-size:2.4vh;padding:.75vh 0;border-bottom:1px solid rgba(127,233,255,.12);gap:1vw;white-space:nowrap;overflow:hidden}
+.dn{color:#ff9a7a}.day{margin-bottom:1vh}
+.tgrid{display:grid;grid-template-columns:55% 43%;gap:2%}
+.map{width:100%;height:62vh;border:1px solid rgba(127,233,255,.22);border-radius:1vh;background:radial-gradient(circle at 40% 50%,rgba(20,90,130,.28),rgba(2,10,18,.2))}
+.map text{font:700 21px Consolas,monospace;fill:#02101a}.map .stl{font:400 27px 'Segoe UI';fill:#7fe9ff;letter-spacing:2px}
+.strow{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5vw}
+.st{border:1px solid rgba(127,233,255,.22);border-radius:1vh;padding:1.4vh 1vw;background:rgba(10,50,80,.25)}
+.sk{font-size:1.9vh;letter-spacing:.25vw;opacity:.75}.sv{font-family:Consolas,monospace;font-size:2.4vh;margin-top:.6vh}.sv.ok{color:#5dff9d}.sv.bad{color:#ff9a7a}
+#pg{position:absolute;bottom:1.5vh;right:2vw;font-size:2vh;opacity:.6}#bar{position:absolute;bottom:0;left:0;height:.6vh;background:#2fd0ff;width:0}
+#play{position:absolute;inset:0;margin:auto;width:30vw;height:10vh;font-size:3vh;background:#06283f;color:#7fe9ff;border:1px solid #7fe9ff;border-radius:1vh;display:none;z-index:9}
+</style></head><body class=intro>
+<div id=orbpane><div id=name>ORION</div><div id=state>STANDING BY</div><div id=orb></div><div id=cap></div></div>
+<div id=stage>__SECTIONS__</div>
+<div id=clock></div><div id=pg></div><div id=bar></div><button id=play>PLAY BRIEFING</button><audio id=a></audio>
+<script src=orb.js></script>
+<script>
+const D=__DATA__,FPS=__FPS__,S=[...document.querySelectorAll('section')],a=document.getElementById('a');
+const q=new URLSearchParams(location.search),STATIC=q.has('s');
+let i=-1,tm=null,amp=0,speaking=false;
+const cap=document.getElementById('cap'),stateEl=document.getElementById('state');
+function sentences(t){return t.match(/[^.!?]+[.!?]+/g)||[t]}
+function go(n){if(n<0||n>=S.length)return;clearTimeout(tm);a.pause();
+  S.forEach(s=>s.classList.remove('on'));S[n].classList.add('on');i=n;
+  document.body.classList.toggle('intro',D[n].intro);
+  document.getElementById('pg').textContent=(n+1)+' / '+S.length+'  ·  built __BUILT__';
+  cap.textContent=STATIC?sentences(D[n].say)[0]:'';
+  if(STATIC)return;
+  a.src='slide'+n+'.mp3?v=__V__';
+  tm=setTimeout(()=>a.play().catch(()=>{document.getElementById('play').style.display='block'}),900)}
+document.getElementById('play').onclick=e=>{e.target.style.display='none';a.play()};
+a.onplay=()=>{speaking=true;stateEl.textContent='SPEAKING'};
+a.onpause=()=>{speaking=false;stateEl.textContent='STANDING BY'};
+a.onended=()=>{speaking=false;stateEl.textContent='STANDING BY';if(i<S.length-1)tm=setTimeout(()=>go(i+1),3500);else cap.textContent=''};
+a.ontimeupdate=()=>{if(!a.duration)return;document.getElementById('bar').style.width=(100*a.currentTime/a.duration)+'%';
+  const ss=sentences(D[i].say),tot=D[i].say.length;let c=a.currentTime/a.duration*tot,k=0;
+  for(;k<ss.length-1;k++){if(c<ss[k].length)break;c-=ss[k].length}cap.textContent=ss[k].trim()};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);if(e.key===' ')a.paused?a.play():a.pause()});
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})},1000);
+
+// ---------- orb ----------
+function level(){ if(STATIC)return .55; if(!speaking)return 0; const e=D[i].env; if(!e.length)return .4+.3*Math.sin(performance.now()/90);
+  const f=a.currentTime*FPS,j=Math.floor(f); return (e[j]||0)+(((e[j+1]||0)-(e[j]||0))*(f-j)) }
+Orb(document.getElementById('orb'),level);
+go(STATIC?+q.get('s'):0);
+</script></body></html>
